@@ -6,8 +6,10 @@ import type {
 import type { BaseResponse } from '@/interfaces/base.interface'
 import axios from 'axios'
 import { defineStore } from 'pinia'
+import { useToast } from 'vue-toastification'
 
 export const useAirplaneStore = defineStore('airplane', () => {
+  const toast = useToast()
   const getAllAirlines = async () => {
     try {
       const response = await axios.get<BaseResponse<AirlineResponse[]>>(
@@ -18,6 +20,7 @@ export const useAirplaneStore = defineStore('airplane', () => {
       }
     } catch (error) {
       console.error('Gagal mendapatkan data maskapai:', error)
+      toast.error('Gagal mendapatkan data maskapai')
     }
   }
 
@@ -31,6 +34,7 @@ export const useAirplaneStore = defineStore('airplane', () => {
       }
     } catch (error) {
       console.error('Gagal mendapatkan data pesawat:', error)
+      toast.error('Gagal mendapatkan data pesawat')
     }
   }
 
@@ -44,6 +48,7 @@ export const useAirplaneStore = defineStore('airplane', () => {
       }
     } catch (error) {
       console.error('Gagal mendapatkan data pesawat:', error)
+      toast.error('Gagal mendapatkan data pesawat')
     }
   }
 
@@ -55,10 +60,12 @@ export const useAirplaneStore = defineStore('airplane', () => {
       )
 
       if (response.data) {
+        toast.success('Pesawat berhasil dibuat')
         return response.data.data
       }
     } catch (error) {
       console.error('Gagal membuat pesawat:', error)
+      toast.error('Gagal membuat pesawat')
     }
   }
 
@@ -70,10 +77,12 @@ export const useAirplaneStore = defineStore('airplane', () => {
       )
 
       if (response.data) {
+        toast.success('Pesawat berhasil diperbarui')
         return response.data.data
       }
     } catch (error) {
-      console.error('Gagal membuat pesawat:', error)
+      console.error('Gagal memperbarui pesawat:', error)
+      toast.error('Gagal memperbarui pesawat')
     }
   }
 
@@ -84,10 +93,12 @@ export const useAirplaneStore = defineStore('airplane', () => {
       )
 
       if (response.data) {
+        toast.success('Pesawat berhasil dihapus')
         return response.data.data
       }
     } catch (error) {
-      console.error('Gagal membuat pesawat:', error)
+      console.error('Gagal menghapus pesawat:', error)
+      toast.error('Gagal menghapus pesawat')
     }
   }
 
