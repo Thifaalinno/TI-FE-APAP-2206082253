@@ -473,7 +473,9 @@ const loadingBookings = ref(true)
 
 const flightBookings = computed(() => {
   if (!flight.value) return []
-  return allBookings.value.filter((booking) => booking.flightId.id === flight.value!.id)
+  return allBookings.value.filter(
+    (booking) => booking.flightId.id === flight.value!.id && booking.status !== 3 && booking.isDeleted === false,
+  )
 })
 
 const formatDateTime = (dateString: string) => {
