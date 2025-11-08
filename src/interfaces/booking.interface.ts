@@ -37,23 +37,23 @@ export interface CreateBookingPayload {
 }
 
 export interface UpdateBookingPayload {
-  contactEmail: string
-  contactPhone: string
-  classFlightId: number
-  passengers: UpdatePassengerPayload[]
+  contactEmail?: string
+  contactPhone?: string
+  classFlightId?: number
+  passengers?: UpdatePassengerPayload[]
 }
 
 export interface UpdatePassengerPayload {
   id: string
-  fullName: string
-  birthDate: string
-  gender: number
-  idPassport: string
+  fullName?: string
+  birthDate?: string
+  gender?: number
+  idPassport?: string
   seatId: number
 }
 
 export interface BookingStatisticResponse {
-  date: string
-  totalBookings: number
-  totalRevenue: number
+  flightId: string
+  flightRevenue: number
+  bookingAmount: number
 }
