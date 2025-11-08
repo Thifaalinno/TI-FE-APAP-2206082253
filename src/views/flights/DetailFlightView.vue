@@ -235,18 +235,148 @@
           </div>
         </div>
 
-        <div class="bg-gray-100 rounded-xl shadow-lg p-6 border-2 border-dashed border-gray-300">
-          <h2 class="text-xl font-semibold text-gray-500 mb-2">Booking Information</h2>
-          <p class="text-gray-500 italic">
-            Booking details will be displayed here once implemented
-          </p>
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">Bookings for this Flight</h2>
+          <div v-if="loadingBookings" class="flex justify-center items-center py-12">
+            <div
+              class="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-blue-600"
+            ></div>
+          </div>
+          <div v-else-if="flightBookings.length > 0" class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gradient-to-r from-green-600 to-blue-600 text-white">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">No</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Booking ID</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Contact Info</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Passengers</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Total Price</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Status</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Created At</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr
+                  v-for="(booking, index) in flightBookings"
+                  :key="booking.id"
+                  class="hover:bg-gray-50 transition-colors"
+                >
+                  <td class="px-4 py-3 text-sm text-gray-700">{{ index + 1 }}</td>
+                  <td class="px-4 py-3 text-sm font-medium text-gray-800">
+                    <button
+                      @click="router.push(`/bookings/${booking.id}`)"
+                      class="text-blue-600 hover:text-blue-800 hover:underline"
+                    >
+                      {{ booking.id }}
+                    </button>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-700">
+                    <div class="flex flex-col gap-1">
+                      <div class="flex items-center gap-1">
+                        <Mail :size="12" class="text-gray-400" />
+                        <span class="text-xs">{{ booking.contactEmail }}</span>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <Phone :size="12" class="text-gray-400" />
+                        <span class="text-xs">{{ booking.contactPhone }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-700">
+                    <div class="flex items-center gap-1">
+                      <Users :size="14" class="text-gray-400" />
+                      <span>{{ booking.passengerCount }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-sm font-semibold text-green-600">
+                    Rp{{ formatPrice(booking.totalPrice) }}
+                  </td>
+                  <td class="px-4 py-3 text-sm">
+                    <span
+                      :class="[
+                        'px-3 py-1 rounded-full text-xs font-medium',
+                        getBookingStatusColor(booking.status),
+                      ]"
+                    >
+                      {{ getBookingStatusText(booking.status) }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-700">
+                    {{ formatDate(booking.createdAt) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-else class="text-center py-12 text-gray-500">
+            <Users :size="48" class="mx-auto mb-4 text-gray-400" />
+            <p class="text-lg">No bookings for this flight yet</p>
+          </div>
         </div>
 
-        <div class="bg-gray-100 rounded-xl shadow-lg p-6 border-2 border-dashed border-gray-300">
-          <h2 class="text-xl font-semibold text-gray-500 mb-2">Passenger List</h2>
-          <p class="text-gray-500 italic">
-            Passenger information will be displayed here once implemented
-          </p>
+        <div
+          v-if="flightBookings.length > 0"
+          class="bg-white rounded-xl shadow-lg p-6"
+        >
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">All Passengers</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gradient-to-r from-green-600 to-blue-600 text-white">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">No</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Booking ID</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Full Name</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Birth Date</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Gender</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">ID/Passport</th>
+                  <th class="px-4 py-3 text-left text-sm font-semibold">Seat Code</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <template v-for="booking in flightBookings" :key="booking.id">
+                  <tr
+                    v-for="(passenger, pIndex) in booking.passengers"
+                    :key="passenger.id"
+                    class="hover:bg-gray-50 transition-colors"
+                  >
+                    <td class="px-4 py-3 text-sm text-gray-700">
+                      {{ getPassengerNumber(booking.id, pIndex) }}
+                    </td>
+                    <td class="px-4 py-3 text-sm font-medium text-gray-800">
+                      <button
+                        @click="router.push(`/bookings/${booking.id}`)"
+                        class="text-blue-600 hover:text-blue-800 hover:underline"
+                      >
+                        {{ booking.id }}
+                      </button>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-700">{{ passenger.fullName }}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">
+                      {{ formatDate(passenger.birthDate) }}
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-700">
+                      <span
+                        :class="[
+                          'px-2 py-1 rounded-full text-xs font-medium',
+                          passenger.gender === 1
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-pink-100 text-pink-700',
+                        ]"
+                      >
+                        {{ getGenderText(passenger.gender) }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-700">{{ passenger.idPassport }}</td>
+                    <td class="px-4 py-3 text-sm">
+                      <span class="px-2 py-1 bg-green-100 text-green-700 rounded font-medium">
+                        {{ passenger.seatCode }}
+                      </span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -305,10 +435,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useFlightStore } from '@/stores/flightStore'
+import { useBookingStore } from '@/stores/bookingStore'
 import type { FlightResponse } from '@/interfaces/flight.interface'
+import type { BookingResponse } from '@/interfaces/booking.interface'
 import {
   ArrowLeft,
   Edit2,
@@ -322,16 +454,27 @@ import {
   Sparkles,
   Plane,
   AlertCircle,
+  Mail,
+  Phone,
+  Users,
 } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
 const flightStore = useFlightStore()
+const bookingStore = useBookingStore()
 
 const flight = ref<FlightResponse | null>(null)
 const loading = ref(true)
 const showCancelDialog = ref(false)
 const cancelling = ref(false)
+const allBookings = ref<BookingResponse[]>([])
+const loadingBookings = ref(true)
+
+const flightBookings = computed(() => {
+  if (!flight.value) return []
+  return allBookings.value.filter((booking) => booking.flightId.id === flight.value!.id)
+})
 
 const formatDateTime = (dateString: string) => {
   const date = new Date(dateString)
@@ -341,6 +484,22 @@ const formatDateTime = (dateString: string) => {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+  })
+}
+
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
+const formatPrice = (price: number) => {
+  return price.toLocaleString('id-ID', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   })
 }
 
@@ -375,6 +534,41 @@ const getClassColor = (classType: string) => {
   return colorMap[classType] || 'bg-gray-600'
 }
 
+const getBookingStatusText = (status: number) => {
+  const statusMap: Record<number, string> = {
+    1: 'Unpaid',
+    2: 'Paid',
+    3: 'Cancelled',
+    4: 'Rescheduled',
+  }
+  return statusMap[status] || 'Unknown'
+}
+
+const getBookingStatusColor = (status: number) => {
+  const colorMap: Record<number, string> = {
+    1: 'bg-yellow-100 text-yellow-700',
+    2: 'bg-green-100 text-green-700',
+    3: 'bg-red-100 text-red-700',
+    4: 'bg-blue-100 text-blue-700',
+  }
+  return colorMap[status] || 'bg-gray-100 text-gray-700'
+}
+
+const getGenderText = (gender: number) => {
+  return gender === 1 ? 'Male' : 'Female'
+}
+
+const getPassengerNumber = (bookingId: string, passengerIndex: number) => {
+  let count = 0
+  for (const booking of flightBookings.value) {
+    if (booking.id === bookingId) {
+      return count + passengerIndex + 1
+    }
+    count += booking.passengers.length
+  }
+  return count + passengerIndex + 1
+}
+
 const openCancelDialog = () => {
   showCancelDialog.value = true
 }
@@ -399,10 +593,19 @@ const confirmCancel = async () => {
 
 const loadData = async () => {
   loading.value = true
+  loadingBookings.value = true
   const flightId = route.params.id as string
-  const flightData = await flightStore.getFlightById(flightId)
+
+  const [flightData, bookingsData] = await Promise.all([
+    flightStore.getFlightById(flightId),
+    bookingStore.getAllBookings(),
+  ])
+
   if (flightData) flight.value = flightData
+  if (bookingsData) allBookings.value = bookingsData
+
   loading.value = false
+  loadingBookings.value = false
 }
 
 onMounted(loadData)

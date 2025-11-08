@@ -189,7 +189,7 @@
                       Detail
                     </button>
                     <button
-                      v-if="!booking.isDeleted && booking.status !== 3"
+                      v-if="!booking.isDeleted && (booking.status === 1 || booking.status === 2)"
                       @click="openCancelDialog(booking)"
                       class="flex items-center gap-1 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
                     >
