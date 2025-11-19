@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ti-fe-2206082253
+  labels:
+    app: ti-fe-2206082253
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ti-fe-2206082253
+  template:
+    metadata:
+      labels:
+        app: ti-fe-2206082253
+    spec:
+      containers:
+        - name: ti-fe-2206082253
+          image: thifaalinno/ti-fe-2206082253:REPLACE_ME_TAG
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
