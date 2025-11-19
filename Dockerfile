@@ -5,6 +5,8 @@ WORKDIR /app
 
 COPY package*.json ./
 
+ENV NODE_ENV=development
+
 ARG VITE_API_URL
 ARG VITE_BE2_API_URL
 
